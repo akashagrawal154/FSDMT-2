@@ -1,74 +1,74 @@
 
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
-const userSchema = new mongoose.Schema({
+const userSchema = new mongoose.Schema(
+    {
+        name: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: 100
+        },
 
-    name: {
-        type: String,
-        required: true,
-        trim: true
+        email: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            trim: true
+        },
+
+        password: {
+            type: String,
+            required: true,
+            minlength: 8,
+            maxlength: 128,
+            select: false
+        },
+
+        role: {
+            type: String,
+            enum: ["Admin", "HR", "Manager", "Employee"],
+            default: "Employee"
+        },
+
+        employee: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Employee",
+            default: null
+        },
+
+        resetPasswordToken: {
+            type: String,
+            select: false
+        },
+
+        resetPasswordExpire: {
+            type: Date,
+            select: false
+        },
+
+        isActive: {
+            type: Boolean,
+            default: true
+        }
     },
-
-    email: {
-        type: String,
-        required: true,
-        unique: true,
-        lowercase: true,
-        trim: true
-    },
-
-    password: {
-        type: String,
-        required: true,
-        minlength: 8,
-        select: false
-    },
-
-    role: {
-        type: String,
-        enum: ['Admin', 'HR', 'Manager', 'Employee'],
-        default: 'Employee'
-    },
-
-    employee: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Employee',
-        default: null
-    },
-
-resetPasswordToken: {
-    type: String,
-    select: false
-},
-
-resetPasswordExpire: {
-    type: Date,
-    select: false
-},
-
-    isActive: {
-        type: Boolean,
-        default: true
+    {
+        timestamps: true
     }
+);
 
-}, {
-    timestamps: true
-});
-
-// Hash password before saving
-userSchema.pre('save', async function () {
-
-    if (!this.isModified('password')) {
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) {
         return;
     }
 
     this.password = await bcrypt.hash(this.password, 12);
 });
 
-// Compare passwords
 userSchema.methods.comparePassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
-module.exports = mongoose.model('User', userSchema);
+module.exports = mongoose.model("User", userSchema);
